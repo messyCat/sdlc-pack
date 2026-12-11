@@ -5,6 +5,8 @@ const { spawnSync } = require('node:child_process');
 const schema = 'sdlc-feature';
 const schemaDir = path.join('openspec', 'schemas', schema);
 const schemaSource = path.join(__dirname, '..', '..', 'openspec-schemas', schema);
+const projectTemplate = path.join(__dirname, '..', '..', 'templates', 'project-specs');
+const deliveryTemplate = path.join(__dirname, '..', '..', 'templates', 'multi-repo-delivery.yaml');
 
 function run(...args) {
   // The pinned package exports dist/index.js and declares bin/openspec.js as its CLI.
@@ -51,10 +53,42 @@ function setDefaultSchema() {
   if (updated !== config) fs.writeFileSync(configPath, updated);
 }
 
+function scaffoldProject() {
+  for (const file of listFiles(projectTemplate)) {
+    const destination = file;
+    if (fs.existsSync(destination)) continue;
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    fs.copyFileSync(path.join(projectTemplate, file), destination);
+  }
+  const delivery = path.join('templates', 'multi-repo-delivery.yaml');
+  if (!fs.existsSync(delivery)) {
+    fs.mkdirSync('templates', { recursive: true });
+    fs.copyFileSync(deliveryTemplate, delivery);
+  }
+  recordPackVersion();
+}
+
+function recordPackVersion(overwrite = false) {
+  const file = 'project.yaml';
+  if (!fs.existsSync(file)) return;
+  const version = require('../../package.json').version;
+  const lines = fs.readFileSync(file, 'utf8').split('\n');
+  let inPack = false;
+  const updated = lines.map((line) => {
+    if (/^pack:\s*$/.test(line)) inPack = true;
+    else if (/^\S/.test(line)) inPack = false;
+    if (!inPack || !/^\s{2}version:/.test(line)) return line;
+    if (overwrite || /^\s{2}version:\s*(null)?\s*(#.*)?$/.test(line)) return `  version: ${version}`;
+    return line;
+  });
+  fs.writeFileSync(file, updated.join('\n'));
+}
+
 function init() {
   if (!fs.existsSync('openspec')) run('init', '--tools', 'none');
   syncSchema();
   setDefaultSchema();
+  scaffoldProject();
   run('schema', 'validate', schema);
 }
 
@@ -71,6 +105,7 @@ function main(args) {
   if (action === 'sync-schema' && (args.length === 1 || (args.length === 2 && args[1] === '--force'))) {
     if (args[1] === '--force') fs.rmSync(schemaDir, { recursive: true, force: true });
     syncSchema();
+    recordPackVersion(true);
     return run('schema', 'validate', schema);
   }
   if (!['prepare', 'check', 'archive'].includes(action) || args.length !== 2 ||

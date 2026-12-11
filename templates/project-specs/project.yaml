@@ -1,0 +1,12 @@
+# 项目规格仓库清单。spec init 生成后填写。
+project: null                  # 稳定标识，小写短横线，如 payment-service
+name: null                     # 人类可读名称
+pack:
+  repository: git@github.com:messyCat/sdlc-pack.git
+  version: 0.1.0
+  commit: null                 # 初始化时固定，升级单独提交
+workflow:
+  entry: feature-development
+  kettu_import: null           # Kettu 导入实例对应的 commit
+repositories: {}               # 业务仓库 ID -> slug，如 api: messyCat/payment-api
+owners: []

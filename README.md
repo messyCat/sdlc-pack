@@ -40,6 +40,8 @@ spec check REQ-001
 
 `spec init` 只在缺失时创建 `openspec/`，并从 Pack 复制 `sdlc-feature` Schema。若项目已有同名 Schema 且内容不同，命令会报错并要求先审阅差异。
 
+它同时补齐项目规格仓库骨架：`project.yaml`、`decisions/`、`deliveries/` 和 `templates/multi-repo-delivery.yaml`。已存在的文件不会被覆盖。
+
 ## 校验多仓交付清单
 
 ```bash
@@ -60,3 +62,13 @@ Pack 通过 Pull Request 发布，运行中的需求固定 Pack commit。`pack.y
 ## 当前范围
 
 首版只包含 `feature-development`。`bug-fix` 与 `technical-design` 工作流、角色 Skill、JSON 契约校验和评测样本在试点通过后补齐。在此之前，`pack.yaml` 不声明这些入口。
+
+## 三类仓库
+
+| 仓库 | 示例 | 何时新建 |
+| --- | --- | --- |
+| Pack 仓库 | `messyCat/sdlc-pack` | 新增领域工作流时 |
+| 项目规格仓库 | `messyCat/catchcat-specs` | 每个新项目一个，用 `spec init` 初始化 |
+| 业务代码仓库 | `messyCat/catchcat-api` | 项目代码所在仓库，一条需求可跨多个 |
+
+新项目不要复制 Pack 仓库。`spec init` 从已安装的 Pack 生成项目规格骨架，Pack 升级通过 `spec sync-schema` 显式同步。

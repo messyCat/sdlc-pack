@@ -8,8 +8,8 @@
     "bin",
     "providers",
     "openspec-schemas",
-    "workflows",
     "templates",
+    "workflows",
     "pack.yaml",
     "README.md",
     "CHANGELOG.md"

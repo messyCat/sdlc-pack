@@ -25,6 +25,8 @@ steps:
       在 Spec 仓库从锁定 Pack 的 templates/multi-repo-delivery.yaml 创建 deliveries/<change-name>.yaml。
       已存在时接续同一清单。和 Nick 确认受影响仓库、各自 slug/base SHA/目标和功能分支、任务与依赖、
       验收用例、必需检查、联验入口、兼容方案与合并顺序。顺序须覆盖每仓一次并满足依赖。
+      确认项目容器的 repos 与 runs 布局。仓库未克隆时执行 spec workspace clone，
+      用 spec workspace path <repo-id> 取得仓库位置，不把工作区路径写死在提示词或清单里。
       将清单提交到共享 Spec 分支。各节点从该分支读取最新清单，逐仓提交并同步证据，冲突先对账。
     outcomes:
       - name: Ready
@@ -59,6 +61,8 @@ steps:
     hand_in: note
     prompt: |
       按清单依赖逐仓开发。在对应业务仓库核对 origin，从固定 base SHA 建立独立功能分支和工作区。
+      用 spec workspace worktree <change-name> <repo-id> --base <target> 建立本需求工作树，路径记入清单 worktree 字段。
+      仓库主检出由其他需求共享，不在主检出里切换本次分支，也不在其中留下未提交改动。
       恢复或返工时复用原分支，先核对已有提交，仅修改受影响的待合并仓库。记录各仓 head SHA 和测试证据。
       已合并仓库需要再改时先取得 Nick 对追加修复 PR 和修订计划的批准，保留原 PR 和合并事实。
     outcomes:

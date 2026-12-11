@@ -101,6 +101,9 @@ function main(args) {
   if (action === 'validate-delivery') {
     return require('../delivery/validate.cjs').main(change, flag);
   }
+  if (action === 'workspace') {
+    return require('../workspace/workspace.cjs').main(args.slice(1));
+  }
   if (action === 'init' && args.length === 1) return init();
   if (action === 'sync-schema' && (args.length === 1 || (args.length === 2 && args[1] === '--force'))) {
     if (args[1] === '--force') fs.rmSync(schemaDir, { recursive: true, force: true });
@@ -116,6 +119,10 @@ function main(args) {
       '  spec sync-schema [--force]',
       '  spec {prepare|check|archive} CHANGE',
       '  spec validate-delivery FILE [--structure-only]',
+      '  spec workspace clone [ID...]',
+      '  spec workspace worktree CHANGE ID [--base BRANCH]',
+      '  spec workspace status [--json]',
+      '  spec workspace path ID',
       '  spec --version',
     ].join('\n'));
   }

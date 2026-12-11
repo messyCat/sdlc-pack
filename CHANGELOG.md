@@ -6,5 +6,6 @@
 - 建立多仓交付清单模板，逐仓记录 base/head/PR/CI/merge SHA 与事件。
 - 建立 `spec` CLI，锁定 OpenSpec 2.3.0，提供 init、prepare、check、archive。
 - `spec init` 生成项目规格仓库骨架：`project.yaml`、`decisions/`、`deliveries/` 与交付清单模板副本。
+- 新增 `spec workspace` 命令，统一业务仓库位置与每需求独立工作树。
 - 建立 `sdlc-feature` OpenSpec Schema 源文件与自定义 design 模板。
 - 建立 Mac mini self-hosted runner 的业务仓库 CI 模板。

@@ -20,6 +20,7 @@ repositories:
     required_checks: []        # GitHub 显示的确切必需检查名
     pr_url: null
     head_sha: null             # 当前候选的完整 SHA
+    worktree: null             # 本需求在该仓的独立工作树路径
     ci: []                     # 每项记录 name, head_sha, tested_sha, run_url, result
     review_ref: null
     fix_prs: []                # 已合并后追加补救 PR，记录 url, head_sha, merge_sha
@@ -36,6 +37,7 @@ repositories:
     required_checks: []
     pr_url: null
     head_sha: null
+    worktree: null
     ci: []
     review_ref: null
     fix_prs: []

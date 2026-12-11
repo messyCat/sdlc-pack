@@ -9,4 +9,9 @@ workflow:
   entry: feature-development
   kettu_import: null           # Kettu 导入实例对应的 commit
 repositories: {}               # 业务仓库 ID -> slug，如 api: messyCat/payment-api
+workspace:
+  root: ..                     # 相对本规格仓库根目录，指向项目容器
+  repos: repos                 # <root>/repos/<repo-id>
+  runs: runs                   # <root>/runs/<change>/<repo-id>
+  worktrees: .worktrees        # <runs>/<change>/.worktrees/<repo-id>
 owners: []

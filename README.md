@@ -51,6 +51,27 @@ spec validate-delivery templates/multi-repo-delivery.yaml --structure-only
 
 校验仓库依赖、合并顺序、循环依赖，以及在合并阶段检查批准记录是否覆盖全部仓库与 SHA。`--structure-only` 用于检查模板本身的依赖和顺序，不要求填写真实字段。
 
+## 工作区
+
+项目容器内规格仓库与业务仓库平级，`project.yaml` 的 `workspace` 定义位置：
+
+```yaml
+workspace:
+  root: ..
+  repos: repos
+  runs: runs
+  worktrees: .worktrees
+```
+
+```bash
+spec workspace clone
+spec workspace status
+spec workspace path api
+spec workspace worktree REQ-001 api --base main
+```
+
+业务仓库不进规格仓库，避免嵌套 Git 仓库污染提交。每个需求在 `runs/<change>/.worktrees/<repo-id>` 使用独立工作树，主检出保持目标分支。
+
 ## 导入 Kettu
 
 导入 `workflows/feature-development/workflow.yaml` 这个文件，填入固定 commit 的 raw URL。导入后运行一次演练，确认人工审批与返工出口可用。Pack 更新不会热加载到已有 Run，需要重新导入并批准。

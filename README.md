@@ -18,7 +18,7 @@
 需要 Node.js 22.20.0 或更高版本。
 
 ```bash
-git clone git@github.com:<org>/sdlc-pack.git
+git clone git@github.com:messyCat/sdlc-pack.git
 cd sdlc-pack
 npm install
 npm install --global --install-links .

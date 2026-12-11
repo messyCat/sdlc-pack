@@ -1,0 +1,32 @@
+name: Business CI
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: business-ci-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: mac-mini-ci
+    runs-on: [self-hosted, macOS, sdlc-mac-mini]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Record tested revision
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          {
+            echo "PR head: ${PR_HEAD}"
+            echo "Tested SHA: $(git rev-parse HEAD)"
+            echo "Runner: ${RUNNER_NAME}"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Run project checks
+        run: bash scripts/ci.sh

@@ -1,0 +1,144 @@
+format: 1
+name: SDLC Feature Development
+description: OpenSpec driven feature development with human review gates.
+locales:
+  zh-CN:
+    name: SDLC 功能开发
+    description: 使用 OpenSpec 完成功能开发，并在规格和交付阶段进行人工审批。
+    steps:
+      clarify: 需求澄清
+      specify: OpenSpec 规格
+      review-spec: 规格评审
+      build: 开发
+      publish: 推送并关联 PR
+      verify: 等待 CI 与审查
+      integrate: 跨仓联验
+      ship: 整体验收
+      deliver: 合并与归档
+send_back_limit: 2
+steps:
+  - id: clarify
+    name: Clarify
+    by: agent
+    hand_in: document
+    prompt: |
+      在 Spec 仓库从锁定 Pack 的 templates/multi-repo-delivery.yaml 创建 deliveries/<change-name>.yaml。
+      已存在时接续同一清单。和 Nick 确认受影响仓库、各自 slug/base SHA/目标和功能分支、任务与依赖、
+      验收用例、必需检查、联验入口、兼容方案与合并顺序。顺序须覆盖每仓一次并满足依赖。
+      将清单提交到共享 Spec 分支。各节点从该分支读取最新清单，逐仓提交并同步证据，冲突先对账。
+    outcomes:
+      - name: Ready
+        to: specify
+
+  - id: specify
+    name: OpenSpec
+    by: agent
+    hand_in: document
+    prompt: |
+      在指定 Spec 仓库调用 spec prepare <change-name>。按输出的模板与依赖写入规格。
+      运行 spec check <change-name>，通过后提交 Spec revision。
+    outcomes:
+      - name: Ready for review
+        to: review-spec
+
+  - id: review-spec
+    name: Spec review
+    by: you
+    hand_in: outcome
+    prompt: |
+      审阅 Spec revision、全部仓库的任务与依赖、验收条件和兼容顺序。在清单固定批准的规格 SHA。
+    outcomes:
+      - name: Approved
+        to: build
+      - name: Changes needed
+        to: specify
+
+  - id: build
+    name: Build
+    by: agent
+    hand_in: note
+    prompt: |
+      按清单依赖逐仓开发。在对应业务仓库核对 origin，从固定 base SHA 建立独立功能分支和工作区。
+      恢复或返工时复用原分支，先核对已有提交，仅修改受影响的待合并仓库。记录各仓 head SHA 和测试证据。
+      已合并仓库需要再改时先取得 Nick 对追加修复 PR 和修订计划的批准，保留原 PR 和合并事实。
+    outcomes:
+      - name: Done
+        to: publish
+
+  - id: publish
+    name: Publish PR
+    hand_in: note
+    prompt: |
+      针对清单中每个待合并仓库，分别进入其工作区。确认目标仓库、目标分支和此需求的功能分支。推送前核对 git status 和 git rev-parse HEAD。
+      git push -u origin HEAD 到当前同名功能分支，禁止推送到目标分支或强推。
+      用 gh pr list --state open --head <branch> --base <base> 查找已有 PR。
+      首次用 gh pr create，返工复用原 PR。检查 gh pr view <pr> --json url,headRefOid,baseRefName。
+      逐仓核对远端 head，将 PR URL、base、head 写回对应行。所有待合并仓库均匹配后转入验证。
+    outcomes:
+      - name: Published
+        to: verify
+  - id: verify
+    name: CI and review
+    hand_in: outcome
+    review_of: [build]
+    prompt: |
+      对每个待合并仓库，在对应工作区用 gh pr checks <pr> --required --watch --interval 15 等待目标 PR 的必需检查。
+      检查尚未出现、排队、Runner 离线或查询失败时保持待验证。等待 30 分钟仍无结论则请 Nick 排障，恢复后核对原 PR。
+      以清单中该仓的 required_checks 为准，不假设各仓检查名相同。用 gh pr view <pr> --json headRefOid,statusCheckRollup
+      逐个核对清单列出的检查及其 CI workflow、run URL、job summary 中的 PR head、tested SHA 与 runner。
+      要求该仓 required_checks 全部成功。GitHub 返回的检查名与清单不一致时暂停，先更新清单并取得确认。
+      若 head 变化，重新核对新提交、差异及其检查。跳过、取消、缺失、过期的检查均不得批准。
+      独立审阅当前 diff 和验收条件。测试或审查失败时列出失败 SHA、日志链接、失败项与复现方式，退回原分支修复。
+      逐仓记录检查及审查证据；所有待合并仓库通过后再联验。已合并行核对实际 merge SHA。
+    outcomes:
+      - name: Passed
+        to: integrate
+      - name: Changes needed
+        to: build
+  - id: integrate
+    name: Cross-repository integration
+    hand_in: outcome
+    prompt: |
+      读取完整清单，在隔离工作区逐仓检出精确版本：待合并仓库取候选 head，已合并仓库取实际 merge SHA。
+      核对每仓 git rev-parse HEAD，运行清单约定的跨仓用例，记录命令、实际版本组合、每个 AC 的结果与日志。
+      缺环境或联验命令则暂停补齐。失败标出受影响仓库和复现方式；修复后更新对应 PR、重验 CI 并重新联验。
+      成功后再读取全部 PR 状态；组合已变化则重新验证。清单记录完整组合及证据后交 Nick。
+    outcomes:
+      - name: Passed
+        to: ship
+      - name: Changes needed
+        to: build
+  - id: ship
+    name: Acceptance
+    by: you
+    hand_in: outcome
+    prompt: |
+      Nick 验收同一规格下的全部仓库、联验场景与兼容中间态。在清单记录批准人、时间、规格 SHA、
+      完整 SHA 组合、联验证据和合并顺序。任何候选变化均需重新验证和整体验收。
+    outcomes:
+      - name: Approved
+        to: deliver
+      - name: Changes needed
+        to: build
+      - name: Rejected
+        end: dropped
+  - id: deliver
+    name: Merge and archive
+    hand_in: outcome
+    prompt: |
+      先从 GitHub 逐仓核对实际 PR 状态、base、head 和 mergeCommit，和清单对账；已合并行保留实际 SHA。
+      按批准顺序一次处理一个 PR。每次合并前检查规格、全部剩余 head、必需检查及前置仓合并事实。
+      写入 requested 后用 gh pr merge <pr> --match-head-commit <approved-head> 和项目指定方式操作。
+      合并队列等待确认；仅在 GitHub 确认 merged 后写入实际 merge SHA 并同步 Spec 分支，再处理下一仓。
+      目标分支在批准后前进时，先核对 GitHub 的 mergeability 和本次候选差异；合并基点或候选内容发生变化则停止，
+      返回 verify 和 integrate 重新验证，不沿用旧批准。
+      中断或回执未知先查询原 PR，保留已合并行；权限、保护或查询故障记录 blocked，暂停并从原清单接续。
+      余仓 head 或已验证内容变化则停止合并，返回 verify，使用已合并实际 SHA 与剩余新 head 重新联验并审批。
+      全部合并后按实际 merge SHA 组合再次执行联验，记录 post_merge。失败转人工制定补救计划，保持需求未关闭。
+      通过后在 Spec 仓库归档一次并提交；重试先查变更、归档目录和 Git 历史，只补缺失操作。
+      将归档提交 SHA 写入清单，另行提交 closed 状态后才选择 Delivered。
+    outcomes:
+      - name: Delivered
+        end: done
+      - name: Revision changed
+        to: verify

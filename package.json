@@ -1,0 +1,22 @@
+{
+  "name": "sdlc-pack",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Kettu workflows and OpenSpec assets for software delivery",
+  "bin": { "spec": "bin/spec" },
+  "files": [
+    "bin",
+    "providers",
+    "openspec-schemas",
+    "workflows",
+    "templates",
+    "pack.yaml",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "engines": { "node": ">=22.20.0" },
+  "dependencies": {
+    "@fission-ai/openspec": "2.3.0",
+    "yaml": "^2.8.0"
+  }
+}

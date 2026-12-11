@@ -1,0 +1,9 @@
+# Changelog
+
+## 0.1.0
+
+- 建立 feature-development 工作流，覆盖澄清、规格、评审、逐仓开发、PR、CI、跨仓联验、整体验收、按序合并与归档。
+- 建立多仓交付清单模板，逐仓记录 base/head/PR/CI/merge SHA 与事件。
+- 建立 `spec` CLI，锁定 OpenSpec 2.3.0，提供 init、prepare、check、archive。
+- 建立 `sdlc-feature` OpenSpec Schema 源文件与自定义 design 模板。
+- 建立 Mac mini self-hosted runner 的业务仓库 CI 模板。

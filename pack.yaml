@@ -1,0 +1,32 @@
+# sdlc-pack 自有清单，不是 Kettu 或 OpenSpec 的原生配置文件。
+name: sdlc-pack
+version: 0.1.0
+description: 软件研发领域的 Kettu 工作流与 OpenSpec 规格资产
+workflow_format: kettu-v1
+domain: software-development
+
+spec_provider:
+  name: openspec
+  package: "@fission-ai/openspec"
+  tested_version: 2.3.0
+  schema: sdlc-feature
+  schema_source: openspec-schemas/sdlc-feature
+
+entrypoints:
+  feature: workflows/feature-development/workflow.yaml
+  # 以下工作流在试点通过后启用，启用前不要写入入口。
+  # bug_fix: workflows/bug-fix/workflow.yaml
+  # technical_design: workflows/technical-design/workflow.yaml
+
+assets:
+  delivery_template: templates/multi-repo-delivery.yaml
+  ci_template: templates/github-actions/ci.yml
+
+cli:
+  bin: spec
+  commands: [init, sync-schema, prepare, check, archive, validate-delivery]
+
+repository:
+  name_pattern: <domain>-pack
+  visibility: private
+  default_branch: main

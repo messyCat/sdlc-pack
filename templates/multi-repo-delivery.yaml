@@ -1,0 +1,72 @@
+# 复制到 Spec 仓库 deliveries/<change-name>.yaml。null 表示待填写。
+change: null                   # 与 OpenSpec 变更同名
+requirement: null
+spec_revision: null
+pack_revision: null            # sdlc-pack 的完整 commit SHA
+workflow_revision: null        # Kettu 中导入实例对应的 commit SHA
+state: planning                # planning / building / verifying / integrating / merging / partial / closed / dropped
+
+# 每个受影响业务仓库一个独立 mapping。键为本次交付内稳定的仓库 ID。
+# 禁止使用 YAML 锚点或合并键，避免一个仓库的字段串到另一个仓库。
+repositories:
+  api:
+    slug: null                 # GitHub owner/repo
+    target: null               # 目标分支
+    base_sha: null             # 开工时目标分支的完整 SHA
+    branch: null               # 本需求的功能分支
+    tasks: []                  # 本仓任务 ID
+    acceptance_ids: []         # 本仓承担的 AC ID
+    depends_on: []             # 必须先完成或先合并的仓库 ID
+    required_checks: []        # GitHub 显示的确切必需检查名
+    pr_url: null
+    head_sha: null             # 当前候选的完整 SHA
+    ci: []                     # 每项记录 name, head_sha, tested_sha, run_url, result
+    review_ref: null
+    fix_prs: []                # 已合并后追加补救 PR，记录 url, head_sha, merge_sha
+    merge_state: pending       # pending / requested / queued / merged / blocked
+    merge_sha: null
+  ios:
+    slug: null
+    target: null
+    base_sha: null
+    branch: null
+    tasks: []
+    acceptance_ids: []
+    depends_on: [api]
+    required_checks: []
+    pr_url: null
+    head_sha: null
+    ci: []
+    review_ref: null
+    fix_prs: []
+    merge_state: pending
+    merge_sha: null
+
+# 必须覆盖 repositories 的全部键且各出现一次，依赖在前。
+merge_order: [api, ios]
+compatibility_plan: null        # 中间态如何服务旧客户端；无法兼容时如何隔离
+
+integration:
+  command: null                # 项目提供的可重复联验入口，必须接收各仓 SHA
+  environment: null            # 运行环境、数据准备和清理方式
+  cases: []                    # AC ID、输入、预期、实际、证据链接
+  revisions: {}                # 仓库 ID -> 实际检出的完整 SHA
+  result: pending
+  evidence: null
+
+approval:
+  actor: null
+  at: null
+  spec_revision: null
+  revisions: {}                # Nick 批准的完整组合，保留历史批准于 Git
+  merge_order: []
+  integration_evidence: null
+
+post_merge:
+  revisions: {}
+  result: pending
+  evidence: null
+
+archive_commit: null
+closed: false
+events: []                     # 时间、仓库、操作、观察结果、证据、下一步

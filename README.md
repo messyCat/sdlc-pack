@@ -34,8 +34,8 @@ spec --version
 ```bash
 cd <project-spec-repo>
 spec init
-spec prepare REQ-001
-spec check REQ-001
+spec prepare order-export
+spec check order-export
 ```
 
 `spec init` 只在缺失时创建 `openspec/`，并从 Pack 复制 `sdlc-feature` Schema。若项目已有同名 Schema 且内容不同，命令会报错并要求先审阅差异。
@@ -45,7 +45,7 @@ spec check REQ-001
 ## 校验多仓交付清单
 
 ```bash
-spec validate-delivery deliveries/REQ-001.yaml
+spec validate-delivery deliveries/order-export.yaml
 spec validate-delivery templates/multi-repo-delivery.yaml --structure-only
 ```
 
@@ -64,13 +64,18 @@ workspace:
 ```
 
 ```bash
+spec workspace init catchcat              # 首次创建项目容器与规格仓库
 spec workspace clone
 spec workspace status
 spec workspace path api
-spec workspace worktree REQ-001 api --base main
+spec workspace worktree order-export api --base main
+spec workspace doctor                     # 校验容器标记、目录和已登记仓库
+spec workspace doctor --strict            # 未克隆的已登记仓库也按错误处理
 ```
 
-业务仓库不进规格仓库，避免嵌套 Git 仓库污染提交。每个需求在 `runs/<change>/.worktrees/<repo-id>` 使用独立工作树，主检出保持目标分支。
+`spec workspace init` 生成 `repos/`、`runs/`、`<name>-specs/` 和容器标记 `.sdlc-workspace.yaml`，并在规格仓库内执行 `spec init`。目录非空时拒绝执行。容器本身不是 Git 仓库，标记和 `project.yaml` 共同约束仓库位置。
+
+业务仓库不进规格仓库，避免嵌套 Git 仓库污染提交。每个需求在 `runs/<change>/.worktrees/<repo-id>` 使用独立工作树，主检出保持目标分支。单仓项目同样使用这个布局，`project.yaml` 只登记一个仓库。
 
 ## 导入 Kettu
 

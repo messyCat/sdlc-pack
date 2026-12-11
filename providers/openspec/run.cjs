@@ -84,11 +84,22 @@ function recordPackVersion(overwrite = false) {
   fs.writeFileSync(file, updated.join('\n'));
 }
 
-function init() {
+function setProjectIdentity(name) {
+  if (!name) return;
+  const file = 'project.yaml';
+  if (!fs.existsSync(file)) return;
+  const updated = fs.readFileSync(file, 'utf8')
+    .replace(/^project:\s*null.*$/m, `project: ${name}`)
+    .replace(/^name:\s*null.*$/m, `name: ${name}`);
+  fs.writeFileSync(file, updated);
+}
+
+function init(projectName) {
   if (!fs.existsSync('openspec')) run('init', '--tools', 'none');
   syncSchema();
   setDefaultSchema();
   scaffoldProject();
+  setProjectIdentity(projectName);
   run('schema', 'validate', schema);
 }
 
@@ -119,10 +130,12 @@ function main(args) {
       '  spec sync-schema [--force]',
       '  spec {prepare|check|archive} CHANGE',
       '  spec validate-delivery FILE [--structure-only]',
+      '  spec workspace init NAME [--dir PATH]',
       '  spec workspace clone [ID...]',
       '  spec workspace worktree CHANGE ID [--base BRANCH]',
       '  spec workspace status [--json]',
       '  spec workspace path ID',
+      '  spec workspace doctor [--strict]',
       '  spec --version',
     ].join('\n'));
   }
@@ -137,4 +150,4 @@ function main(args) {
   }
 }
 
-module.exports = { main };
+module.exports = { main, init };

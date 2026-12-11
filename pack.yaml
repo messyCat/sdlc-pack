@@ -24,7 +24,15 @@ assets:
 
 cli:
   bin: spec
-  commands: [init, sync-schema, prepare, check, archive, validate-delivery, workspace]
+  commands:
+    - init
+    - sync-schema
+    - prepare
+    - check
+    - archive
+    - validate-delivery
+    - workspace
+  workspace_commands: [init, clone, worktree, status, path, doctor]
 
 repository:
   name_pattern: <domain>-pack

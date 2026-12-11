@@ -25,7 +25,9 @@ steps:
       在 Spec 仓库从锁定 Pack 的 templates/multi-repo-delivery.yaml 创建 deliveries/<change-name>.yaml。
       已存在时接续同一清单。和 Nick 确认受影响仓库、各自 slug/base SHA/目标和功能分支、任务与依赖、
       验收用例、必需检查、联验入口、兼容方案与合并顺序。顺序须覆盖每仓一次并满足依赖。
-      确认项目容器的 repos 与 runs 布局。仓库未克隆时执行 spec workspace clone，
+      变更名只使用小写字母、数字和短横线，需求编号写入清单的 requirement_id 字段。
+      在规格仓库执行 spec workspace doctor，确认项目容器的 repos 与 runs 布局；结构不完整先按提示补齐再继续。
+      仓库未克隆时执行 spec workspace clone，
       用 spec workspace path <repo-id> 取得仓库位置，不把工作区路径写死在提示词或清单里。
       将清单提交到共享 Spec 分支。各节点从该分支读取最新清单，逐仓提交并同步证据，冲突先对账。
     outcomes:
@@ -141,6 +143,7 @@ steps:
       全部合并后按实际 merge SHA 组合再次执行联验，记录 post_merge。失败转人工制定补救计划，保持需求未关闭。
       通过后在 Spec 仓库归档一次并提交；重试先查变更、归档目录和 Git 历史，只补缺失操作。
       将归档提交 SHA 写入清单，另行提交 closed 状态后才选择 Delivered。
+      交付前再执行一次 spec workspace doctor，确认容器结构未被其他需求改坏；本需求的工作树保留到 Nick 确认后再清理。
     outcomes:
       - name: Delivered
         end: done
